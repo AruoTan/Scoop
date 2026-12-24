@@ -15,13 +15,24 @@ internal static class ZoteroPortable
     private static void Main(string[] args)
     {
         string directory = AppDomain.CurrentDomain.BaseDirectory;
+        string persistDirectory = Path.GetFullPath(Path.Combine(directory, "..", "..", "..", "persist", "zotero"));
+        string profileDirectory = Path.Combine(persistDirectory, "profile");
+        string dataDirectory = Path.Combine(persistDirectory, "data");
+        string appDataDirectory = Path.Combine(persistDirectory, "appdata");
+        string localAppDataDirectory = Path.Combine(persistDirectory, "localappdata");
+
+        Directory.CreateDirectory(profileDirectory);
+        Directory.CreateDirectory(dataDirectory);
+        Directory.CreateDirectory(appDataDirectory);
+        Directory.CreateDirectory(localAppDataDirectory);
+
         var start = new ProcessStartInfo(Path.Combine(directory, "zotero.exe"));
         start.UseShellExecute = false;
         start.WorkingDirectory = directory;
-        start.EnvironmentVariables["APPDATA"] = Path.Combine(directory, "appdata");
-        start.EnvironmentVariables["LOCALAPPDATA"] = Path.Combine(directory, "localappdata");
-        start.Arguments = "-profile " + Quote(Path.Combine(directory, "profile"))
-            + " -datadir " + Quote(Path.Combine(directory, "data"));
+        start.EnvironmentVariables["APPDATA"] = appDataDirectory;
+        start.EnvironmentVariables["LOCALAPPDATA"] = localAppDataDirectory;
+        start.Arguments = "-profile " + Quote(profileDirectory)
+            + " -datadir " + Quote(dataDirectory);
         foreach (string argument in args)
         {
             start.Arguments += " " + Quote(argument);
